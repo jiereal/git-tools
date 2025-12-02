@@ -1,0 +1,18 @@
+{
+  "name": "@jiereal/git-tools",
+  "version": "1.0.0",
+  "description": "Batch git-status viewer and other helpers",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "bin": {
+    "git-multi-status": "./shells/git-multi-status"
+  },
+  "files": [
+    "shells/"
+  ],
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
