@@ -1,0 +1,72 @@
+#!/usr/bin/env sh
+# git-multi-status —— 批量查看多个 Git 仓库状态
+# 用法: git-multi-status [options] [root_dir]
+
+set -e
+quiet=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help)
+      cat <<EOF
+Usage: git-multi-status [options] [root_dir]
+
+Options:
+  -h, --help     显示帮助
+  -q, --quiet    仅列出有变动的仓库
+
+root_dir  扫描根目录，默认为当前目录
+Examples:
+  git-multi-status ~/Code
+  git-multi-status -q
+EOF
+      exit 0
+      ;;
+    -q|--quiet) quiet=1; shift ;;
+    *) [ -z "${root_dir+x}" ] && root_dir="$1" && shift || { echo "未知参数: $1"; exit 1; } ;;
+  esac
+done
+ROOT_DIR=${root_dir:-$(pwd)}
+
+# 表头
+[ "$quiet" -eq 0 ] && printf "\n%-55s | %-10s | %-10s | %s\n" \
+       "REPO PATH" "UNCOMMITTED" "UNPUSHED" "UNPULLED"
+[ "$quiet" -eq 0 ] && printf '%.0s=' $(seq 1 95) && echo
+
+find "$ROOT_DIR" -type d -name .git | while IFS= read -r gitDir; do
+  repo=$(dirname "$gitDir")
+  cd "$repo" || continue
+
+  # 未提交
+  if git diff --quiet --exit-code HEAD 2>/dev/null &&
+     git diff --cached --quiet --exit-code HEAD 2>/dev/null &&
+     [ -z "$(git ls-files --others --exclude-standard 2>/dev/null)" ]; then
+    uncommit="0"
+  else
+    uncommit="+"
+  fi
+
+  # 未推送
+  branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+  if [ -n "$branch" ] && git rev-parse --verify @{u} >/dev/null 2>&1; then
+    ahead=$(git rev-list --count @{u}..HEAD 2>/dev/null)
+    [ "$ahead" -eq 0 ] && ahead="0" || ahead="+$ahead"
+  else
+    ahead="?"
+  fi
+
+  # 未拉取
+  if [ -n "$branch" ] && git rev-parse --verify @{u} >/dev/null 2>&1; then
+    behind=$(git rev-list --count HEAD..@{u} 2>/dev/null)
+    [ "$behind" -eq 0 ] && behind="0" || behind="+$behind"
+  else
+    behind="?"
+  fi
+
+  # 安静模式：只打印有变动的仓库
+  if [ "$quiet" -eq 1 ]; then
+    [ "$uncommit" != "0" ] || [ "$ahead" != "0" ] || [ "$behind" != "0" ] || continue
+  fi
+
+  printf "%-55s | %-10s | %-10s | %s\n" \
+         "${repo#$ROOT_DIR/}" "$uncommit" "$ahead" "$behind"
+done

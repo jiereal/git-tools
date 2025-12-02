@@ -2,15 +2,28 @@
   "name": "@jiereal/git-tools",
   "version": "1.0.0",
   "description": "Batch git-status viewer and other helpers",
-  "license": "ISC",
+  "license": "MIT",
   "author": "",
   "type": "commonjs",
   "main": "index.js",
   "bin": {
-    "git-multi-status": "./shells/git-multi-status"
+    "git-multi-status": "./bin/git-multi-status"
   },
   "files": [
-    "shells/"
+    "bin/",
+    "LICENSE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<your-name>/git-tools.git"
+  },
+  "keywords": [
+    "git",
+    "batch",
+    "cli",
+    "multi-repo",
+    "developer-tools"
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
